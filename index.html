@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="TBM Generator"/>
+<meta name="theme-color" content="#1a5c3a"/>
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgMTkyIDE5MiI+PHJlY3Qgd2lkdGg9IjE5MiIgaGVpZ2h0PSIxOTIiIHJ4PSI0MCIgZmlsbD0iIzFhNWMzYSIvPjx0ZXh0IHg9Ijk2IiB5PSI4MCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDQiIGZvbnQtd2VpZ2h0PSI5MDAiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5UQk08L3RleHQ+PHRleHQgeD0iOTYiIHk9IjEzMCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiM5OWRkYjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFtYWxheW9uPC90ZXh0Pjwvc3ZnPg=="/>
+<title>Amalayon TBM Generator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --g:#1a5c3a;--g2:#2d8a5a;--gp:#e8f5ee;
+  --bg:#f0f4f0;--sur:#fff;--bd:#dde8e1;--bd2:#f0f0f0;
+  --tx:#1a1a1a;--tx2:#555;--tx3:#999;--r:12px;--rs:8px;
+}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+.shell{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+.topbar{background:var(--g);color:#fff;padding:0 14px;height:54px;min-height:54px;display:flex;align-items:center;gap:10px;}
+.badge{background:#fff2;border:1px solid #fff3;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800;letter-spacing:1px;}
+.ttl{font-size:14px;font-weight:700;}
+.tsb{font-size:10px;opacity:0.55;letter-spacing:0.05em;}
+.tabs{display:flex;background:var(--g);border-top:1px solid #fff2;}
+.tab{flex:1;padding:9px 4px 11px;text-align:center;font-size:11px;font-weight:600;color:#ffffffaa;cursor:pointer;border-bottom:2.5px solid transparent;}
+.tab.active{color:#fff;border-bottom-color:#fff;}
+.scr{display:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column;}
+.scr.active{display:flex;}
+.fb{padding:14px 14px 110px;}
+
+/* API Key banner */
+.keybanner{background:#fff8e8;border:1px solid #f0c96a;border-radius:var(--rs);padding:12px 14px;margin-bottom:14px;}
+.keybanner-title{font-size:12px;font-weight:700;color:#8a6500;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.keybanner p{font-size:11px;color:#666;margin-bottom:8px;line-height:1.5;}
+.key-input-row{display:flex;gap:8px;align-items:center;}
+.key-input{flex:1;padding:8px 10px;border:1px solid #ddd;border-radius:var(--rs);font-size:12px;font-family:monospace;background:#fff;}
+.key-save-btn{background:var(--g);color:#fff;border:none;border-radius:var(--rs);padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.key-status{font-size:11px;margin-top:6px;}
+.key-ok{color:#1a5c3a;font-weight:600;}
+.key-err{color:#c00;}
+
+.slabel{font-size:10px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.1em;margin:14px 0 7px;}
+.slabel:first-child{margin-top:0;}
+.card{background:var(--sur);border-radius:var(--r);border:1px solid var(--bd);overflow:hidden;margin-bottom:3px;}
+.f{padding:10px 14px;border-bottom:1px solid var(--bd2);}
+.f:last-child{border-bottom:none;}
+.f2{display:grid;grid-template-columns:1fr 1fr;}
+.f2 .f{border-right:1px solid var(--bd2);}
+.f2 .f:last-child{border-right:none;}
+label{font-size:11px;color:var(--tx3);display:block;margin-bottom:3px;font-weight:500;}
+input,textarea{width:100%;border:none;background:transparent;font-size:14px;color:var(--tx);font-family:inherit;outline:none;-webkit-appearance:none;}
+textarea{resize:none;line-height:1.5;}
+input[type=date],input[type=time]{color:var(--tx);}
+
+.clabel{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;margin:12px 0 6px;}
+.clabel:first-child{margin-top:0;}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:4px;}
+.tc{border:1.5px solid var(--bd);border-radius:var(--rs);padding:10px 11px;cursor:pointer;background:var(--sur);position:relative;transition:all .12s;}
+.tc.sel{border-color:var(--g);background:var(--gp);}
+.tci{font-size:18px;margin-bottom:3px;}
+.tcn{font-size:11.5px;font-weight:600;color:var(--tx);line-height:1.3;}
+.tce{font-size:9.5px;color:var(--tx3);margin-top:1px;}
+.tcck{position:absolute;top:7px;right:7px;width:15px;height:15px;border-radius:50%;border:1.5px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;}
+.tc.sel .tcck{background:var(--g);border-color:var(--g);}
+.ordiv{text-align:center;font-size:11px;color:var(--tx3);margin:10px 0;letter-spacing:.05em;}
+.cbox{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;}
+.cbox label{margin-bottom:6px;}
+
+/* Generate button */
+.genbtn{width:100%;background:var(--g);color:#fff;border:none;border-radius:var(--rs);padding:15px;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s;}
+.genbtn:active{opacity:.85;}
+.genbtn.loading{opacity:.65;pointer-events:none;}
+.spin{width:16px;height:16px;border:2.5px solid #ffffff44;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Preview */
+.pb{padding:14px 14px 90px;}
+.pdoc{background:#fff;border-radius:var(--r);border:1px solid var(--bd);box-shadow:0 2px 16px rgba(0,0,0,.07);overflow:hidden;}
+
+/* Doc styles */
+.phdr{background:var(--g);color:#fff;padding:14px 16px;}
+.phdr-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.plogo img{height:28px;filter:brightness(0) invert(1);}
+.ptw{text-align:right;}
+.pt{font-size:14px;font-weight:900;letter-spacing:1.5px;}
+.ps{font-size:8.5px;opacity:.7;letter-spacing:.5px;margin-top:2px;}
+.pmeta{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.pmi{background:#ffffff1a;border-radius:5px;padding:5px 9px;}
+.pmil{font-size:8px;opacity:.7;text-transform:uppercase;letter-spacing:.07em;}
+.pmiv{font-size:11px;font-weight:600;margin-top:1px;}
+.pdbi{padding:12px 14px;}
+.psec{margin-bottom:12px;}
+.psect{font-size:9px;font-weight:800;color:var(--g);text-transform:uppercase;letter-spacing:.1em;padding-bottom:4px;border-bottom:2px solid var(--gp);margin-bottom:8px;}
+.bili{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.lh{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:2px 7px;border-radius:4px;display:inline-block;margin-bottom:4px;}
+.len .lh{background:#e8f0ff;color:#185FA5;}
+.les .lh{background:#fff3e0;color:#c85000;}
+.lc{font-size:10.5px;line-height:1.65;color:#333;}
+.lc ul{padding-left:13px;}
+.lc li{margin-bottom:2px;}
+.ttn{font-size:13px;font-weight:800;color:var(--tx);}
+.ttes{font-size:11px;font-weight:600;color:#c85000;font-style:italic;}
+.remb{background:#fff8e8;border-radius:7px;padding:10px 12px;border-left:3px solid #D85A30;margin-bottom:4px;}
+.reml{font-size:8.5px;font-weight:700;color:#D85A30;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;}
+.reme{font-size:10.5px;font-style:italic;color:#333;margin-bottom:4px;}
+.rems{font-size:10px;font-style:italic;color:#c85000;}
+.nit{font-size:10.5px;padding:4px 0;border-bottom:1px solid #f5f5f5;color:#333;line-height:1.5;}
+.nit:last-child{border-bottom:none;}
+.nit::before{content:"• ";}
+.ait{font-size:10.5px;padding:3px 0;color:#333;display:flex;gap:5px;}
+.ait::before{content:"→";color:var(--g);font-weight:700;flex-shrink:0;}
+.stbl{width:100%;border-collapse:collapse;margin-top:4px;}
+.stbl th{font-size:8px;font-weight:700;color:#fff;background:var(--g);padding:5px 6px;text-align:left;}
+.stbl td{border:1px solid #ddd;height:22px;font-size:9px;padding:2px 4px;}
+.stbl tr:nth-child(even) td{background:#fafafa;}
+.pft{margin-top:12px;padding-top:8px;border-top:1px solid #eee;font-size:8px;color:#aaa;text-align:center;}
+
+/* Bottom bar */
+.bbar{padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--sur);border-top:1px solid var(--bd);display:flex;gap:8px;flex-shrink:0;}
+.bback{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:var(--rs);padding:12px 14px;font-size:13px;cursor:pointer;white-space:nowrap;}
+.bpdf{flex:1;background:var(--g);color:#fff;border:none;border-radius:var(--rs);padding:12px;font-size:14px;font-weight:700;cursor:pointer;}
+
+/* History */
+.hb{padding:14px 14px 80px;}
+.hemp{text-align:center;padding:60px 20px;color:var(--tx3);}
+.hcard{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.hdot{width:9px;height:9px;border-radius:50%;background:var(--g);flex-shrink:0;}
+.hi{flex:1;min-width:0;}
+.ht{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hes{font-size:10.5px;color:#c85000;font-style:italic;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hsu{font-size:10.5px;color:var(--tx3);margin-top:1px;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <div class="badge">TBM</div>
+  <div><div class="ttl">Amalayon TBM Generator</div><div class="tsb">TSMC FAB21 · AI BILINGUAL EHS</div></div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="sw('form')">📋 Build</div>
+  <div class="tab" onclick="sw('preview')">👁 Preview</div>
+  <div class="tab" onclick="sw('history')">🕐 History</div>
+</div>
+
+<!-- FORM -->
+<div class="scr active" id="sf">
+<div class="fb">
+
+  <!-- API Key Setup -->
+  <div class="keybanner" id="keybanner">
+    <div class="keybanner-title">🔑 Groq AI Setup (Free)</div>
+    <p>Enter your free Groq API key to enable AI content generation. Get one at <strong>console.groq.com</strong> → API Keys → Create Key (free, no credit card needed).</p>
+    <div class="key-input-row">
+      <input class="key-input" id="keyinput" type="password" placeholder="gsk_..." autocomplete="off"/>
+      <button class="key-save-btn" onclick="saveKey()">Save Key</button>
+    </div>
+    <div class="key-status" id="keystatus"></div>
+  </div>
+
+  <div class="slabel">Meeting Info</div>
+  <div class="card">
+    <div class="f2">
+      <div class="f"><label>Date</label><input type="date" id="fd"/></div>
+      <div class="f"><label>Time</label><input type="time" id="ft" value="07:00"/></div>
+    </div>
+    <div class="f"><label>Job Site</label><input id="fs" placeholder="e.g. TSMC F21P2"/></div>
+    <div class="f2">
+      <div class="f"><label>Contractor</label><input id="fc" placeholder="Amalayon LLC"/></div>
+      <div class="f"><label>Presenter</label><input id="fp" placeholder="Name"/></div>
+    </div>
+  </div>
+
+  <div class="slabel">Safety Topic — TSMC Blue Book</div>
+  <div id="topicbox"></div>
+  <div class="ordiv">── Or enter a custom topic ──</div>
+  <div class="cbox"><label>Custom Topic</label><input id="fcustom" placeholder="e.g. Chemical Spill Response, Silica Dust..."/></div>
+
+  <div class="slabel">Site News / Announcements</div>
+  <div class="card"><div class="f"><label>One item per line</label>
+    <textarea id="fnews" rows="4" placeholder="e.g. June cord color is GREEN&#10;Chin straps required in P1 area&#10;OSHA 30 card must be visible in vest pocket"></textarea>
+  </div></div>
+
+  <div class="slabel">Action Items</div>
+  <div class="card"><div class="f">
+    <textarea id="factions" rows="3" placeholder="e.g. Submit weekend headcount by Thursday&#10;Chemical inventory due 15th of month"></textarea>
+  </div></div>
+
+  <button class="genbtn" id="genbtn" onclick="gen()">✦ AI Generate Bilingual TBM</button>
+</div>
+</div>
+
+<!-- PREVIEW -->
+<div class="scr" id="sp">
+  <div class="pb"><div class="pdoc" id="pdoc">
+    <div style="padding:60px 20px;text-align:center;color:#aaa"><div style="font-size:40px;margin-bottom:10px">📋</div><div style="font-size:13px">Fill the form and tap AI Generate</div></div>
+  </div></div>
+  <div class="bbar">
+    <button class="bback" onclick="sw('form')">← Edit</button>
+    <button class="bpdf" id="pdfbtn" onclick="dlpdf()">⬇ Download PDF</button>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="scr" id="sh"><div class="hb" id="hlist"></div></div>
+
+</div>
+
+<script>
+const LOGO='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';
+
+const TB=[
+  {id:'fall_protection',cat:'General Safety',icon:'🪢',en:'Work at Height & Fall Protection',es:'Trabajo en Altura y Protección contra Caídas'},
+  {id:'ppe',cat:'General Safety',icon:'🦺',en:'Personal Protective Equipment (PPE)',es:'Equipo de Protección Personal (PPE)'},
+  {id:'loto',cat:'General Safety',icon:'🔒',en:'Control of Hazardous Energy (LOTO)',es:'Control de Energía Peligrosa (LOTO)'},
+  {id:'hazcom',cat:'General Safety',icon:'⚗️',en:'Hazard Communication (HazCom / SDS)',es:'Comunicación de Peligros (HazCom / SDS)'},
+  {id:'barricade',cat:'General Safety',icon:'🚧',en:'Barricade & Guardrail Requirements',es:'Requisitos de Barricadas y Barandillas'},
+  {id:'housekeeping',cat:'General Safety',icon:'🧹',en:'Housekeeping & Material Storage',es:'Limpieza y Almacenamiento de Materiales'},
+  {id:'ptp',cat:'General Safety',icon:'📝',en:'Pre-Task Plan (PTP) & Job Hazard Analysis',es:'Plan Pre-Tarea (PTP) y Análisis de Peligros'},
+  {id:'complacency',cat:'General Safety',icon:'🧠',en:'Complacency & Personnel Changes',es:'Complacencia y Cambios de Personal'},
+  {id:'hot_work',cat:'Permits & High-Risk Work',icon:'🔥',en:'Hot Work Permit Requirements',es:'Permiso para Trabajo en Caliente'},
+  {id:'confined_space',cat:'Permits & High-Risk Work',icon:'🕳️',en:'Confined Space Entry Requirements',es:'Entrada a Espacios Confinados'},
+  {id:'energized_electrical',cat:'Permits & High-Risk Work',icon:'⚡',en:'Energized Electrical Work (EEW)',es:'Trabajo Eléctrico Energizado (EEW)'},
+  {id:'crane_work',cat:'Permits & High-Risk Work',icon:'🏗️',en:'Crane & Rigging Operations',es:'Operaciones de Grúa y Aparejo'},
+  {id:'scaffold',cat:'Permits & High-Risk Work',icon:'🪜',en:'Scaffold Assembly & Disassembly',es:'Montaje y Desmontaje de Andamios'},
+  {id:'non_walkable',cat:'Permits & High-Risk Work',icon:'⛔',en:'Non-Walkable / Leading-Edge Work',es:'Superficie No Transitable / Borde Libre'},
+  {id:'wall_removal',cat:'Permits & High-Risk Work',icon:'🧱',en:'Wall & Floor Drill / Removal Work',es:'Taladro y Demolición de Paredes y Pisos'},
+  {id:'raised_floor',cat:'Permits & High-Risk Work',icon:'🟫',en:'Raised Floor Entry & Tile Opening',es:'Entrada a Piso Elevado y Apertura de Baldosas'},
+  {id:'walkable_ceiling',cat:'Permits & High-Risk Work',icon:'🔲',en:'Walkable Ceiling Work',es:'Trabajo en Cielo Raso Transitable'},
+  {id:'mewp',cat:'Equipment & Tools',icon:'🏗️',en:'Working Safely with MEWPs / Aerial Lifts',es:'Trabajo Seguro con MEWPs / Plataformas Elevadoras'},
+  {id:'forklift',cat:'Equipment & Tools',icon:'🚜',en:'Power Industrial Trucks (Forklift Safety)',es:'Seguridad en Montacargas'},
+  {id:'welding',cat:'Equipment & Tools',icon:'🔆',en:'Welding Safe Practices',es:'Prácticas Seguras de Soldadura'},
+  {id:'grinding',cat:'Equipment & Tools',icon:'⚙️',en:'Grinding Operation Requirements',es:'Requisitos para Operaciones de Esmerilado'},
+  {id:'gas_cylinder',cat:'Equipment & Tools',icon:'🫙',en:'Gas Cylinder Safety Management',es:'Gestión de Cilindros de Gas'},
+  {id:'chain_hoist',cat:'Equipment & Tools',icon:'⛓️',en:'Chain Hoist Management',es:'Gestión de Polipastos de Cadena'},
+  {id:'hand_pallet',cat:'Equipment & Tools',icon:'🛒',en:'Hand Pallet Jack & Material Handling',es:'Transpaleta Manual y Manejo de Materiales'},
+  {id:'electrical_cord',cat:'Equipment & Tools',icon:'🔌',en:'Extension & Power Cord Requirements',es:'Requisitos para Extensiones y Cables'},
+  {id:'top_of_tool',cat:'Equipment & Tools',icon:'🔧',en:'Top of Tool Work Safety',es:'Seguridad en Trabajo sobre Equipos'},
+  {id:'amhs',cat:'Equipment & Tools',icon:'🤖',en:'Jobs Near AMHS Safety Rules',es:'Reglas de Seguridad cerca del AMHS'},
+  {id:'ladder_a',cat:'Equipment & Tools',icon:'🪜',en:'A-Frame Ladder Safety',es:'Seguridad en Escaleras Tipo A'},
+  {id:'ladder_ext',cat:'Equipment & Tools',icon:'📏',en:'Extension & Straight Ladder Safety',es:'Seguridad en Escaleras de Extensión'},
+  {id:'chemical_unload',cat:'Chemical & Environment',icon:'🧪',en:'Chemical Unloading / Loading Requirements',es:'Carga y Descarga de Químicos'},
+  {id:'waste_disposal',cat:'Chemical & Environment',icon:'♻️',en:'Waste Disposal Requirements',es:'Requisitos para Disposición de Residuos'},
+  {id:'voc',cat:'Chemical & Environment',icon:'💨',en:'VOC-Containing Material Work',es:'Trabajo con Materiales que Contienen COV'},
+  {id:'excavation',cat:'Chemical & Environment',icon:'⛏️',en:'Excavation Operations Requirements',es:'Requisitos para Operaciones de Excavación'},
+  {id:'silica',cat:'Chemical & Environment',icon:'🌫️',en:'Silica Dust Exposure Control',es:'Control de Exposición al Polvo de Sílice'},
+  {id:'chemical_exposure',cat:'Emergency Response',icon:'☣️',en:'Chemical Exposure Emergency Response',es:'Respuesta de Emergencia por Exposición Química'},
+  {id:'emergency_evac',cat:'Emergency Response',icon:'🚨',en:'Emergency Evacuation Procedures',es:'Procedimientos de Evacuación de Emergencia'},
+  {id:'emergency_contacts',cat:'Emergency Response',icon:'📞',en:'Emergency Contact Numbers & Reporting',es:'Números de Contacto de Emergencia'},
+  {id:'electrical_safe',cat:'Health & Safety',icon:'🛡️',en:'Electrically Safe Work Condition (ESWC)',es:'Condición de Trabajo Eléctricamente Segura'},
+  {id:'heat',cat:'Health & Safety',icon:'🌡️',en:'Heat Exposure Prevention',es:'Prevención de Exposición al Calor'},
+  {id:'contractor_id',cat:'TSMC Site Rules',icon:'🪪',en:'Contractor Identification & Badge Rules',es:'Identificación de Contratistas y Credenciales'},
+  {id:'cleanroom',cat:'TSMC Site Rules',icon:'🥼',en:'Cleanroom Entry / Exit Protocols',es:'Protocolos de Entrada / Salida a Sala Limpia'},
+  {id:'dock_area',cat:'TSMC Site Rules',icon:'🚚',en:'Dock Area Requirements',es:'Requisitos del Área de Muelle'},
+  {id:'high_pressure',cat:'TSMC Site Rules',icon:'💧',en:'High Pressure Power Wash Work',es:'Trabajo con Lavadora de Alta Presión'},
+  {id:'moving_exhaust',cat:'TSMC Site Rules',icon:'💨',en:'Moving Exhaust Duct Safety Rules',es:'Reglas de Seguridad para Ductos de Escape'},
+];
+const CATS=[...new Set(TB.map(t=>t.cat))];
+let selId='fall_protection';
+let gdata=null;
+let hist=[];
+try{hist=JSON.parse(localStorage.getItem('tbm4')||'[]');}catch(e){}
+
+// API Key management
+let APIKEY=localStorage.getItem('groq_key')||'';
+function initKey(){
+  if(APIKEY){
+    document.getElementById('keyinput').value=APIKEY;
+    document.getElementById('keystatus').innerHTML='<span class="key-ok">✓ API key saved — AI generation ready!</span>';
+    document.getElementById('keybanner').style.background='#f0fff4';
+    document.getElementById('keybanner').style.borderColor='#88cc99';
+  }
+}
+function saveKey(){
+  const v=document.getElementById('keyinput').value.trim();
+  if(!v){document.getElementById('keystatus').innerHTML='<span class="key-err">Please enter a key.</span>';return;}
+  if(!v.startsWith('gsk_')){document.getElementById('keystatus').innerHTML='<span class="key-err">Groq keys start with gsk_</span>';return;}
+  APIKEY=v;
+  localStorage.setItem('groq_key',v);
+  document.getElementById('keystatus').innerHTML='<span class="key-ok">✓ Saved! AI generation is ready.</span>';
+  document.getElementById('keybanner').style.background='#f0fff4';
+  document.getElementById('keybanner').style.borderColor='#88cc99';
+}
+
+document.getElementById('fd').value=new Date().toISOString().split('T')[0];
+initKey();
+
+function rtopics(){
+  document.getElementById('topicbox').innerHTML=CATS.map(c=>`
+    <div class="clabel">${c}</div>
+    <div class="tgrid">${TB.filter(t=>t.cat===c).map(t=>`
+      <div class="tc ${t.id===selId?'sel':''}" onclick="ssel('${t.id}')">
+        <div class="tcck">${t.id===selId?'✓':''}</div>
+        <div class="tci">${t.icon}</div>
+        <div class="tcn">${t.en}</div>
+        <div class="tce">${t.es}</div>
+      </div>`).join('')}
+    </div>`).join('');
+}
+function ssel(id){selId=id;document.getElementById('fcustom').value='';rtopics();}
+rtopics();
+
+function sw(tab){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const ids={form:'sf',preview:'sp',history:'sh'};
+  document.getElementById(ids[tab]).classList.add('active');
+  const idx={form:0,preview:1,history:2}[tab];
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  if(tab==='history')rhist();
+}
+
+async function gen(){
+  if(!APIKEY){
+    alert('Please enter your Groq API key first (see the yellow box at the top).');
+    return;
+  }
+  const btn=document.getElementById('genbtn');
+  btn.classList.add('loading');
+  btn.innerHTML='<div class="spin"></div> AI Generating...';
+
+  const custom=document.getElementById('fcustom').value.trim();
+  const topicObj=TB.find(t=>t.id===selId);
+  const topicEN=custom||topicObj?.en||'General Safety';
+  const topicES=custom?'':topicObj?.es||'';
+  const site=document.getElementById('fs').value.trim()||'TSMC Fab21';
+  const presenter=document.getElementById('fp').value.trim()||'Safety Personnel';
+  const contractor=document.getElementById('fc').value.trim()||'Amalayon LLC';
+  const date=document.getElementById('fd').value;
+  const time=document.getElementById('ft').value;
+  const newsRaw=document.getElementById('fnews').value.trim();
+  const actRaw=document.getElementById('factions').value.trim();
+
+  const prompt=`You are a bilingual EHS safety expert creating a Toolbox Meeting (TBM) talk for TSMC Fab21 semiconductor construction site in Arizona.
+
+Topic: "${topicEN}"${topicES?' / "'+topicES+'"':''}
+Site: ${site} | Contractor: ${contractor} | Date: ${date}
+
+This is a TSMC semiconductor fab construction site. Workers include English and Spanish speakers. The site has specific TSMC Blue Book requirements including: work permits (Hot Work, Confined Space, EEW, Crane, Scaffold), LOTO procedures, HPM chemical lines, AMHS automated systems, cleanroom protocols, and Arizona heat hazards.
+
+Generate HIGHLY SPECIFIC and DETAILED content for this exact topic. Do NOT use generic safety language. Include TSMC-specific requirements, specific permit numbers, specific PPE requirements, specific distances/measurements, and actionable steps that workers can immediately apply.
+
+Return ONLY valid JSON (no markdown, no explanation, no code blocks):
+{
+  "title_en": "Specific topic title in English",
+  "title_es": "Título específico del tema en español",
+  "purpose_en": "3-4 sentence purpose explaining WHY this specific topic matters TODAY at TSMC Fab21, including specific site context",
+  "purpose_es": "3-4 oraciones de propósito explicando POR QUÉ este tema específico importa HOY en TSMC Fab21",
+  "hazards_en": ["specific hazard 1 with detail","specific hazard 2 with detail","specific hazard 3 with detail","specific hazard 4 with detail","specific hazard 5 with detail","specific hazard 6 with detail"],
+  "hazards_es": ["peligro específico 1 con detalle","peligro específico 2 con detalle","peligro específico 3 con detalle","peligro específico 4 con detalle","peligro específico 5 con detalle","peligro específico 6 con detalle"],
+  "best_practices_en": ["specific actionable practice 1","specific actionable practice 2","specific actionable practice 3","specific actionable practice 4","specific actionable practice 5","specific actionable practice 6","specific actionable practice 7"],
+  "best_practices_es": ["práctica accionable específica 1","práctica accionable específica 2","práctica accionable específica 3","práctica accionable específica 4","práctica accionable específica 5","práctica accionable específica 6","práctica accionable específica 7"],
+  "takeaways_en": ["key takeaway 1","key takeaway 2","key takeaway 3","key takeaway 4","key takeaway 5"],
+  "takeaways_es": ["conclusión clave 1","conclusión clave 2","conclusión clave 3","conclusión clave 4","conclusión clave 5"],
+  "reminder_en": "One powerful, memorable, topic-specific safety reminder sentence",
+  "reminder_es": "Una oración de recordatorio de seguridad poderosa, memorable y específica del tema"
+}`;
+
+  try{
+    const resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+APIKEY},
+      body:JSON.stringify({
+        model:'llama-3.3-70b-versatile',
+        max_tokens:2000,
+        temperature:0.7,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    if(!resp.ok){
+      const err=await resp.json();
+      throw new Error(err.error?.message||'API error '+resp.status);
+    }
+    const data=await resp.json();
+    let raw=data.choices[0].message.content||'';
+    raw=raw.replace(/```json|```/g,'').trim();
+    const p=JSON.parse(raw);
+
+    const news=newsRaw?newsRaw.split('\n').filter(l=>l.trim()):[];
+    const actions=actRaw?actRaw.split('\n').filter(l=>l.trim()):[];
+    gdata={...p,site,presenter,contractor,date,time,news,actions};
+    rpreview(gdata);
+    savehist(gdata);
+    sw('preview');
+  }catch(err){
+    if(err.message.includes('401')||err.message.includes('invalid_api_key')){
+      alert('Invalid API key. Please check your Groq key and try again.');
+      localStorage.removeItem('groq_key');APIKEY='';
+      document.getElementById('keystatus').innerHTML='<span class="key-err">Invalid key — please re-enter.</span>';
+    } else if(err.message.includes('Failed to fetch')){
+      alert('Network error. Please check your internet connection and try again.');
+    } else {
+      alert('Generation failed: '+err.message);
+    }
+  }
+  btn.classList.remove('loading');
+  btn.innerHTML='✦ AI Generate Bilingual TBM';
+}
+
+function fdate(d){
+  if(!d)return'';
+  return new Date(d+'T00:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+}
+function ftime(t){
+  if(!t)return'';
+  const[h,m]=t.split(':');const hr=parseInt(h);
+  return `${hr>12?hr-12:hr||12}:${m} ${hr>=12?'PM':'AM'}`;
+}
+function ul(arr){
+  return '<ul>'+arr.map(i=>`<li>${i}</li>`).join('')+'</ul>';
+}
+
+function rpreview(d){
+  const signs=Array(20).fill('<tr><td></td><td></td><td></td></tr>').join('');
+  const nh=d.news&&d.news.length?d.news.map(n=>`<div class="nit">${n}</div>`).join(''):'<div style="font-size:10px;color:#aaa;padding:4px 0">No announcements entered.</div>';
+  const ah=d.actions&&d.actions.length?d.actions.map(a=>`<div class="ait">${a}</div>`).join(''):'<div style="font-size:10px;color:#aaa">No action items entered.</div>';
+
+  document.getElementById('pdoc').innerHTML=`
+    <div class="phdr">
+      <div class="phdr-top">
+        <div class="plogo"><img src="data:image/jpeg;base64,${LOGO}" alt="Amalayon"/></div>
+        <div class="ptw"><div class="pt">TOOLBOX MEETING</div><div class="ps">BILINGUAL DAILY SAFETY TALK · TSMC FAB21</div></div>
+      </div>
+      <div class="pmeta">
+        <div class="pmi"><div class="pmil">Date / Fecha</div><div class="pmiv">${fdate(d.date)}</div></div>
+        <div class="pmi"><div class="pmil">Time / Hora</div><div class="pmiv">${ftime(d.time)}</div></div>
+        <div class="pmi"><div class="pmil">Job Site / Sitio</div><div class="pmiv">${d.site}</div></div>
+        <div class="pmi"><div class="pmil">Presenter / Presentador</div><div class="pmiv">${d.presenter}</div></div>
+        <div class="pmi" style="grid-column:1/-1"><div class="pmil">Contractor / Contratista</div><div class="pmiv">${d.contractor}</div></div>
+      </div>
+    </div>
+    <div class="pdbi">
+      <div class="psec">
+        <div class="psect">📋 Today's Topic / Tema de Hoy</div>
+        <div class="ttn">${d.title_en}</div>
+        <div class="ttes">${d.title_es}</div>
+        <div class="bili" style="margin-top:8px;">
+          <div class="len"><span class="lh">English</span><div class="lc"><p>${d.purpose_en}</p></div></div>
+          <div class="les"><span class="lh">Español</span><div class="lc"><p>${d.purpose_es}</p></div></div>
+        </div>
+      </div>
+      <div class="psec">
+        <div class="psect">⚠️ Hazards / Peligros</div>
+        <div class="bili">
+          <div class="len"><span class="lh">English</span><div class="lc">${ul(d.hazards_en)}</div></div>
+          <div class="les"><span class="lh">Español</span><div class="lc">${ul(d.hazards_es)}</div></div>
+        </div>
+      </div>
+      <div class="psec">
+        <div class="psect">✅ Best Practices / Mejores Prácticas</div>
+        <div class="bili">
+          <div class="len"><span class="lh">English</span><div class="lc">${ul(d.best_practices_en)}</div></div>
+          <div class="les"><span class="lh">Español</span><div class="lc">${ul(d.best_practices_es)}</div></div>
+        </div>
+      </div>
+      <div class="psec">
+        <div class="psect">🔑 Key Takeaways / Conclusiones Clave</div>
+        <div class="bili">
+          <div class="len"><span class="lh">English</span><div class="lc">${ul(d.takeaways_en)}</div></div>
+          <div class="les"><span class="lh">Español</span><div class="lc">${ul(d.takeaways_es)}</div></div>
+        </div>
+      </div>
+      <div class="remb">
+        <div class="reml">⚠️ Safety Reminder / Recordatorio de Seguridad</div>
+        <div class="reme">"${d.reminder_en}"</div>
+        <div class="rems">"${d.reminder_es}"</div>
+      </div>
+      ${d.news&&d.news.length?`<div class="psec"><div class="psect">📢 Site News / Anuncios del Sitio</div>${nh}</div>`:''}
+      ${d.actions&&d.actions.length?`<div class="psec"><div class="psect">📌 Action Items / Acciones Requeridas</div>${ah}</div>`:''}
+      <div class="psec">
+        <div class="psect">✍️ Attendance / Asistencia</div>
+        <table class="stbl">
+          <tr><th>Name / Nombre</th><th>Signature / Firma</th><th>Trade / Oficio</th></tr>
+          ${signs}
+        </table>
+      </div>
+      <div class="pft">Amalayon LLC · EHS Department · ${d.site} · ${fdate(d.date)}<br/>Based on TSMC Fab21 Contractors EHS Bluebook</div>
+    </div>`;
+}
+
+function dlpdf(){
+  if(!gdata){alert('Please generate a TBM first!');return;}
+  const d=gdata;
+  function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function bilist(en,es){
+    return`<table style="width:100%;border-collapse:collapse;margin-bottom:8px;"><tr>
+      <td style="width:50%;padding:0 4px 0 0;vertical-align:top;">
+        <div style="background:#e8f0ff;color:#185FA5;font-size:7pt;font-weight:700;padding:2px 6px;margin-bottom:5px;border-radius:3px;display:inline-block;">ENGLISH</div>
+        <ul style="padding-left:14px;margin:0;">${en.map(i=>`<li style="margin-bottom:3px;font-size:9pt;line-height:1.4;">${esc(i)}</li>`).join('')}</ul>
+      </td>
+      <td style="width:50%;padding:0 0 0 4px;vertical-align:top;">
+        <div style="background:#fff3e0;color:#c85000;font-size:7pt;font-weight:700;padding:2px 6px;margin-bottom:5px;border-radius:3px;display:inline-block;">ESPAÑOL</div>
+        <ul style="padding-left:14px;margin:0;">${es.map(i=>`<li style="margin-bottom:3px;font-size:9pt;line-height:1.4;">${esc(i)}</li>`).join('')}</ul>
+      </td></tr></table>`;
+  }
+  function bipara(en,es){
+    return`<table style="width:100%;border-collapse:collapse;margin-bottom:8px;"><tr>
+      <td style="width:50%;padding:0 4px 0 0;vertical-align:top;">
+        <div style="background:#e8f0ff;color:#185FA5;font-size:7pt;font-weight:700;padding:2px 6px;margin-bottom:5px;border-radius:3px;display:inline-block;">ENGLISH</div>
+        <p style="font-size:9pt;margin:0;line-height:1.5;">${esc(en)}</p>
+      </td>
+      <td style="width:50%;padding:0 0 0 4px;vertical-align:top;">
+        <div style="background:#fff3e0;color:#c85000;font-size:7pt;font-weight:700;padding:2px 6px;margin-bottom:5px;border-radius:3px;display:inline-block;">ESPAÑOL</div>
+        <p style="font-size:9pt;margin:0;line-height:1.5;">${esc(es)}</p>
+      </td></tr></table>`;
+  }
+  function sec(t){return`<div style="background:#e8f5ee;border-left:3px solid #1a5c3a;padding:5px 8px;margin:10px 0 7px;"><span style="font-size:8pt;font-weight:800;color:#1a5c3a;text-transform:uppercase;letter-spacing:0.08em;">${t}</span></div>`;}
+  let signrows='';
+  for(let i=0;i<20;i++){
+    const bg=i%2===0?'#fff':'#fafafa';
+    signrows+=`<tr style="background:${bg};"><td style="border:1px solid #ddd;height:20px;width:40%;padding:2px 5px;font-size:8pt;"></td><td style="border:1px solid #ddd;height:20px;width:30%;"></td><td style="border:1px solid #ddd;height:20px;width:30%;"></td></tr>`;
+  }
+  const newsHtml=d.news&&d.news.length?d.news.map(n=>`<div style="font-size:9pt;padding:3px 0;border-bottom:1px solid #eee;line-height:1.5;">• ${esc(n)}</div>`).join(''):'';
+  const actHtml=d.actions&&d.actions.length?d.actions.map(a=>`<div style="font-size:9pt;padding:3px 0;border-bottom:1px solid #eee;line-height:1.5;">→ ${esc(a)}</div>`).join(''):'';
+
+  const content=`<!DOCTYPE html><html><head><meta charset="UTF-8"/>
+<title>TBM - ${esc(d.title_en)} - ${esc(d.date)}</title>
+<style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:Arial,Helvetica,sans-serif;color:#111;padding:20px 28px;}@page{size:letter;margin:0.5in;}@media print{body{padding:0;}}</style>
+</head><body>
+<table style="width:100%;background:#1a5c3a;color:white;padding:14px 16px;" cellpadding="0" cellspacing="0">
+<tr><td><div style="font-size:16pt;font-weight:900;letter-spacing:2px;">TOOLBOX MEETING</div>
+<div style="font-size:8pt;opacity:0.75;margin-top:2px;">BILINGUAL DAILY SAFETY TALK · TSMC FAB21 · AMALAYON LLC</div></td></tr>
+<tr><td style="padding-top:10px;">
+<table style="width:100%;border-collapse:separate;border-spacing:4px;">
+<tr>
+<td style="background:rgba(255,255,255,0.18);padding:5px 10px;border-radius:4px;"><div style="font-size:7pt;opacity:0.75;text-transform:uppercase;">Date / Fecha</div><div style="font-size:9pt;font-weight:700;">${esc(fdate(d.date))}</div></td>
+<td style="background:rgba(255,255,255,0.18);padding:5px 10px;border-radius:4px;"><div style="font-size:7pt;opacity:0.75;text-transform:uppercase;">Time / Hora</div><div style="font-size:9pt;font-weight:700;">${esc(ftime(d.time))}</div></td>
+<td style="background:rgba(255,255,255,0.18);padding:5px 10px;border-radius:4px;"><div style="font-size:7pt;opacity:0.75;text-transform:uppercase;">Job Site / Sitio</div><div style="font-size:9pt;font-weight:700;">${esc(d.site)}</div></td>
+<td style="background:rgba(255,255,255,0.18);padding:5px 10px;border-radius:4px;"><div style="font-size:7pt;opacity:0.75;text-transform:uppercase;">Presenter / Presentador</div><div style="font-size:9pt;font-weight:700;">${esc(d.presenter)}</div></td>
+</tr>
+<tr><td colspan="4" style="background:rgba(255,255,255,0.18);padding:5px 10px;border-radius:4px;">
+<div style="font-size:7pt;opacity:0.75;text-transform:uppercase;">Contractor / Contratista</div>
+<div style="font-size:9pt;font-weight:700;">${esc(d.contractor)}</div></td></tr>
+</table></td></tr></table>
+
+${sec("📋 Today's Topic / Tema de Hoy")}
+<div style="font-size:12pt;font-weight:800;color:#111;margin-bottom:2px;">${esc(d.title_en)}</div>
+<div style="font-size:10pt;font-weight:600;color:#c85000;font-style:italic;margin-bottom:8px;">${esc(d.title_es)}</div>
+${bipara(d.purpose_en,d.purpose_es)}
+${sec("⚠️ Hazards / Peligros")}${bilist(d.hazards_en,d.hazards_es)}
+${sec("✅ Best Practices / Mejores Prácticas")}${bilist(d.best_practices_en,d.best_practices_es)}
+${sec("🔑 Key Takeaways / Conclusiones Clave")}${bilist(d.takeaways_en,d.takeaways_es)}
+<div style="margin:10px 0;background:#fff8e8;border-left:3px solid #D85A30;padding:8px 12px;border-radius:0 6px 6px 0;">
+<div style="font-size:7pt;font-weight:800;color:#D85A30;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">⚠ Safety Reminder / Recordatorio de Seguridad</div>
+<div style="font-size:8.5pt;font-style:italic;color:#333;margin-bottom:4px;">"${esc(d.reminder_en)}"</div>
+<div style="font-size:8pt;font-style:italic;color:#c85000;">"${esc(d.reminder_es)}"</div>
+</div>
+${d.news&&d.news.length?sec("📢 Site News / Anuncios del Sitio")+newsHtml:''}
+${d.actions&&d.actions.length?sec("📌 Action Items / Acciones Requeridas")+actHtml:''}
+${sec("✍️ Attendance / Asistencia")}
+<table style="width:100%;border-collapse:collapse;">
+<tr style="background:#1a5c3a;color:white;"><th style="padding:5px 7px;text-align:left;font-size:7.5pt;width:40%;">Name / Nombre</th><th style="padding:5px 7px;text-align:left;font-size:7.5pt;width:30%;">Signature / Firma</th><th style="padding:5px 7px;text-align:left;font-size:7.5pt;width:30%;">Trade / Oficio</th></tr>
+${signrows}
+</table>
+<div style="margin-top:10px;padding-top:8px;border-top:1px solid #eee;font-size:7pt;color:#aaa;text-align:center;">
+Amalayon LLC · EHS Department · ${esc(d.site)} · ${esc(fdate(d.date))} · Based on TSMC Fab21 Contractors EHS Bluebook
+</div>
+<script>window.onload=function(){window.print();}<\/script>
+</body></html>`;
+
+  const blob=new Blob([content],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=(d.date||'TBM')+'-TBM.html';
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+
+function savehist(d){
+  hist.unshift({id:Date.now(),ten:d.title_en,tes:d.title_es,site:d.site,date:d.date,presenter:d.presenter,data:d});
+  if(hist.length>30)hist=hist.slice(0,30);
+  try{localStorage.setItem('tbm4',JSON.stringify(hist));}catch(e){}
+}
+function rhist(){
+  const el=document.getElementById('hlist');
+  if(!hist.length){el.innerHTML='<div class="hemp"><div style="font-size:44px;margin-bottom:10px">📋</div><div>No TBMs generated yet</div></div>';return;}
+  el.innerHTML=hist.map(h=>`
+    <div class="hcard" onclick="lhist(${h.id})">
+      <div class="hdot"></div>
+      <div class="hi">
+        <div class="ht">${h.ten}</div>
+        <div class="hes">${h.tes}</div>
+        <div class="hsu">${h.site} · ${h.date} · ${h.presenter}</div>
+      </div>
+      <div style="color:var(--tx3)">›</div>
+    </div>`).join('');
+}
+function lhist(id){
+  const h=hist.find(x=>x.id===id);
+  if(!h)return;
+  gdata=h.data;rpreview(h.data);sw('preview');
+}
+</script>
+</body>
+</html>
